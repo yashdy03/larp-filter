@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.45 -apple-system, system-ui, sans-serif; width: 300px; margin: 0; padding: 14px; color: #1d1d1f; }
+  h1 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  h1 label { font-weight: 400; font-size: 13px; }
+  .health { padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; background: #f1f3f4; }
+  .health.ok { background: #e6f4ea; } .health.broken { background: #fce8e6; color: #a50e0e; }
+  .counts { display: flex; justify-content: space-between; margin: 4px 2px 14px; }
+  .counts b { font-size: 20px; display: block; }
+  .links { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #eee; padding-top: 8px; }
+  .links button { all: unset; cursor: pointer; padding: 6px 4px; border-radius: 6px; }
+  .links button:hover { background: #f1f3f4; }
+  .muted { color: #777; font-size: 11px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <h1>LARP Filter <label><input type="checkbox" id="enabled"> on</label></h1>
+  <div id="health" class="health">Open your LinkedIn feed to start.</div>
+  <div class="counts">
+    <div><b id="c-show">0</b>shown</div><div><b id="c-dim">0</b>smaller</div><div><b id="c-hide">0</b>hidden</div>
+  </div>
+  <div class="links">
+    <button id="settings">⚙️ Settings: what to show</button>
+    <button id="export">⬇️ Export my 👍/👎 votes</button>
+    <button id="forget">↺ Forget learned authors</button>
+  </div>
+  <p class="muted" id="foot"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

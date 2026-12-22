@@ -1,0 +1,24 @@
+{
+  "name": "feed-filter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node packages/extension/build.mjs",
+    "watch": "node packages/extension/build.mjs --watch",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "collect": "node tools/collect.mjs",
+    "label": "node tools/label-server.mjs",
+    "eval": "node tools/eval.ts",
+    "package": "node tools/package.mjs",
+    "rules": "node tools/build-rules.mjs",
+    "icons": "node tools/make-icons.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright": "1.65.1",
+    "typescript": "^7.1.2"
+  }
+}

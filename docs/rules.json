@@ -1,0 +1,100 @@
+{
+  "publishedAt": "2026-12-22T17:40:59.825Z",
+  "adapters": [
+    {
+      "platform": "linkedin",
+      "version": 1,
+      "match": {
+        "host": "(^|\\.)linkedin\\.com$",
+        "path": "^/feed"
+      },
+      "controls": "button, [role=\"button\"]",
+      "post": {
+        "anchor": {
+          "label": "^Open control menu for post by (.+)$"
+        },
+        "authorGroup": 1
+      },
+      "bodyStart": [
+        {
+          "label": "^Follow\\b"
+        },
+        {
+          "label": "^(Connect|Invite .+ to connect)\\b"
+        },
+        {
+          "label": "^Hide post by\\b"
+        },
+        {
+          "label": "^Open control menu for post by\\b"
+        },
+        {
+          "text": "^(\\d+\\s?(s|m|h|d|w|mo|yr|y)|now)\\s*•(\\s*Edited\\s*•?)?$"
+        }
+      ],
+      "bodyEnd": [
+        {
+          "label": "^…\\s?more$|^\\.\\.\\.\\s?more$|^see more$"
+        },
+        {
+          "label": "^Reaction button state\\b"
+        },
+        {
+          "label": "^(React )?Like\\b"
+        }
+      ],
+      "actionBar": [
+        {
+          "label": "^Reaction button state\\b"
+        },
+        {
+          "label": "^(React )?Like\\b"
+        },
+        {
+          "label": "^Comment$"
+        }
+      ],
+      "strip": [
+        "^Feed post$",
+        "\\u200b",
+        "^Edited\\s*•?$"
+      ],
+      "meta": {
+        "promoted": {
+          "header": "\\bPromoted\\b"
+        },
+        "funnyReaction": {
+          "header": "\\bfinds this funny\\b"
+        },
+        "repost": {
+          "header": "\\breposted this\\b"
+        },
+        "fromCompany": {
+          "header": "\\b[\\d,]+ followers\\b"
+        }
+      },
+      "media": {
+        "image": {
+          "imgAlt": "^View image|^Image\\b|^No alternative text"
+        },
+        "video": {
+          "label": "^Play video$"
+        },
+        "document": {
+          "label": "^(Next|Previous)( page| slide)?$"
+        },
+        "poll": {
+          "text": "\\b\\d[\\d,]* votes?\\b"
+        }
+      },
+      "feedLoaded": [
+        {
+          "label": "^Start a post$"
+        },
+        {
+          "label": "^Sort by"
+        }
+      ]
+    }
+  ]
+}

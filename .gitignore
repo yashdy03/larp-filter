@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Private: posts from your feed, your labels, browser login. Never commit.
+.data/
+test/fixtures/private/
