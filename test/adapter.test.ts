@@ -46,6 +46,7 @@ test('synthetic LinkedIn feed: finds, reads and classifies posts', async () => {
 
   assert.equal(ad.meta.promoted, true);
   assert.equal(ad.media.video, true);
+  assert.equal(ad.text, 'Transform your business with our platform.', "video player text (time, buffer) isn't post text");
   assert.equal(ad.v.action, 'hide');
   assert.equal(ad.v.label, 'promo');
 });

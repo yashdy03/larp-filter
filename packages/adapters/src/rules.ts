@@ -14,8 +14,9 @@ export interface AdapterRules {
   /** CSS for things that can be controls. Kept generic on purpose. */
   controls: string;
   post: {
-    /** One per post. Its root is the largest ancestor holding exactly one anchor. */
-    anchor: ControlMatch;
+    /** One per post. Its root is the largest ancestor holding exactly one anchor.
+     *  `css` is an optional fast pre-filter (e.g. an aria-label prefix); `label` still decides. */
+    anchor: ControlMatch & { css?: string };
     /** Capture group 1 of the anchor's label is the author. */
     authorGroup?: number;
   };
@@ -25,6 +26,8 @@ export interface AdapterRules {
   bodyEnd: ControlMatch[];
   /** The bar that ends the post (reactions); media sits between body end and here. */
   actionBar: ControlMatch[];
+  /** Elements (by aria-label) whose whole subtree is not post text, e.g. a video player. */
+  ignore?: ControlMatch[];
   /** Text removed from the body wherever it appears. */
   strip: string[];
   meta: Record<string, { header?: string; body?: string; control?: string }>;

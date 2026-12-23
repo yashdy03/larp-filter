@@ -23,8 +23,14 @@ export function validateRules(r: any): string | null {
     try { document.createDocumentFragment().querySelector(r.controls); } catch { return 'controls selector does not parse'; }
   }
   if (!regexOk(r.post?.anchor?.label)) return 'bad post anchor';
+  const css = r.post.anchor.css;
+  if (css !== undefined) {
+    if (typeof css !== 'string' || css.length > 200) return 'bad anchor css';
+    if (typeof document !== 'undefined') { try { document.createDocumentFragment().querySelector(css); } catch { return 'anchor css does not parse'; } }
+  }
   for (const k of ['bodyStart', 'bodyEnd', 'actionBar', 'feedLoaded']) if (!listOk(r[k])) return `bad ${k}`;
   if (!Array.isArray(r.strip) || !r.strip.every(regexOk)) return 'bad strip';
+  if (r.ignore !== undefined && !listOk(r.ignore)) return 'bad ignore';
   if (typeof r.meta !== 'object') return 'bad meta';
   for (const m of Object.values<any>(r.meta)) for (const v of [m.header, m.body, m.control]) if (v !== undefined && !regexOk(v)) return 'bad meta pattern';
   return null;

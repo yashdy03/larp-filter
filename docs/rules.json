@@ -1,9 +1,9 @@
 {
-  "publishedAt": "2026-12-22T17:40:59.825Z",
+  "publishedAt": "2026-12-23T06:40:34.135Z",
   "adapters": [
     {
       "platform": "linkedin",
-      "version": 1,
+      "version": 3,
       "match": {
         "host": "(^|\\.)linkedin\\.com$",
         "path": "^/feed"
@@ -11,7 +11,8 @@
       "controls": "button, [role=\"button\"]",
       "post": {
         "anchor": {
-          "label": "^Open control menu for post by (.+)$"
+          "label": "^Open control menu for post by (.+)$",
+          "css": "[aria-label^=\"Open control menu for post by\"]"
         },
         "authorGroup": 1
       },
@@ -93,6 +94,14 @@
         },
         {
           "label": "^Sort by"
+        }
+      ],
+      "ignore": [
+        {
+          "label": "^Video Player\\b"
+        },
+        {
+          "label": "^(Modal Window|Caption Settings Dialog)\\b"
         }
       ]
     }

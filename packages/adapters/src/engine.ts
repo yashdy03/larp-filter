@@ -44,26 +44,61 @@ export class Adapter {
     return this.controlsIn(doc).some((c) => this.rules.feedLoaded.some((m) => this.isControl(c, m)));
   }
 
-  /** Every post on the page: climb from each anchor to the largest ancestor with only that anchor. */
-  findPosts(root: ParentNode): FoundPost[] {
-    const anchors = this.controlsIn(root).filter((c) => this.anchorRe.test(labelOf(c)));
-    const anchorSet = new Set(anchors);
-    const countAnchors = (el: Element) => {
-      let n = 0;
-      for (const c of el.querySelectorAll(this.rules.controls)) if (anchorSet.has(c) && ++n > 1) break;
-      return n;
-    };
+  /** True if `el` is a post anchor (the one-per-post control). */
+  isAnchor(el: Element): boolean {
+    const css = this.rules.post.anchor.css;
+    if (css ? !el.matches(css) : !el.matches(this.rules.controls)) return false;
+    return this.anchorRe.test(labelOf(el));
+  }
+
+  /** Anchors inside `scope` (and `scope` itself). Uses the fast CSS hint when the rules give one. */
+  anchorsIn(scope: ParentNode): Element[] {
+    const css = this.rules.post.anchor.css ?? this.rules.controls;
+    const out = [...scope.querySelectorAll(css)].filter((c) => this.anchorRe.test(labelOf(c)));
+    if ((scope as Element).matches?.(css) && this.isAnchor(scope as Element)) out.unshift(scope as Element);
+    return out;
+  }
+
+  private hasOtherAnchor(el: Element, anchor: Element): boolean {
+    for (const c of el.querySelectorAll(this.rules.post.anchor.css ?? this.rules.controls)) {
+      if (c !== anchor && this.anchorRe.test(labelOf(c))) return true;
+    }
+    return false;
+  }
+
+  /** The post an anchor belongs to: the largest ancestor that holds no other anchor. */
+  rootFor(anchor: Element): Element | null {
+    let el = anchor.parentElement;
+    let best: Element | null = null;
+    while (el && el.tagName !== 'BODY' && el.tagName !== 'MAIN') {
+      if (this.hasOtherAnchor(el, anchor)) break;
+      best = el;
+      el = el.parentElement;
+    }
+    return best;
+  }
+
+  /** The author named by a post anchor (e.g. "Open control menu for post by <author>"). */
+  authorOf(anchor: Element): string {
+    const m = this.anchorRe.exec(labelOf(anchor));
+    return (m?.[this.rules.post.authorGroup ?? 1] ?? '').trim();
+  }
+
+  /** A post is complete once its action bar (reactions) has rendered; before that its text may be partial. */
+  isComplete(root: Element): boolean {
+    for (const c of root.querySelectorAll(this.rules.controls)) {
+      if (this.rules.actionBar.some((m) => this.isControl(c, m))) return true;
+    }
+    return false;
+  }
+
+  /** Every post in `scope`. */
+  findPosts(scope: ParentNode): FoundPost[] {
     const out: FoundPost[] = [];
     const seen = new Set<Element>();
-    for (const anchor of anchors) {
-      let el = anchor.parentElement;
-      let best: Element | null = null;
-      while (el && el.tagName !== 'BODY' && el.tagName !== 'MAIN') {
-        if (countAnchors(el) === 1) best = el;
-        else break;
-        el = el.parentElement;
-      }
-      if (best && !seen.has(best)) { seen.add(best); out.push({ root: best, anchor }); }
+    for (const anchor of this.anchorsIn(scope)) {
+      const root = this.rootFor(anchor);
+      if (root && !seen.has(root)) { seen.add(root); out.push({ root, anchor }); }
     }
     return out;
   }
@@ -81,7 +116,17 @@ export class Adapter {
     // Walk the post in document order, keeping text, breaks and the controls we care about.
     type Tok = { kind: 'text'; node: Text; t: string } | { kind: 'br' } | { kind: 'block' } | { kind: 'ctl'; el: Element } | { kind: 'img'; el: Element };
     const toks: Tok[] = [];
-    const walker = root.ownerDocument.createTreeWalker(root, 0x1 | 0x4 /* element | text */);
+    // Regions whose text isn't part of the post (e.g. a video player's time and buffer readouts,
+    // which change many times a second). Matched by their accessible label, and skipped whole.
+    const ignore = (r.ignore ?? []).map((m) => this.rx(m.label));
+    const isIgnored = (el: Element) => {
+      if (!ignore.length) return false;
+      const l = el.getAttribute('aria-label');
+      return !!l && ignore.some((re) => re.test(l.trim()));
+    };
+    const walker = root.ownerDocument.createTreeWalker(root, 0x1 | 0x4 /* element | text */, {
+      acceptNode: (n) => (n.nodeType === 1 && isIgnored(n as Element) ? 2 /* FILTER_REJECT: skip subtree */ : 1),
+    });
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (n.nodeType === 3) {
         const t = n.textContent ?? '';

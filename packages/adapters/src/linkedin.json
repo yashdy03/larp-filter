@@ -1,6 +1,6 @@
 {
   "platform": "linkedin",
-  "version": 1,
+  "version": 3,
   "match": {
     "host": "(^|\\.)linkedin\\.com$",
     "path": "^/feed"
@@ -8,7 +8,8 @@
   "controls": "button, [role=\"button\"]",
   "post": {
     "anchor": {
-      "label": "^Open control menu for post by (.+)$"
+      "label": "^Open control menu for post by (.+)$",
+      "css": "[aria-label^=\"Open control menu for post by\"]"
     },
     "authorGroup": 1
   },
@@ -90,6 +91,14 @@
     },
     {
       "label": "^Sort by"
+    }
+  ],
+  "ignore": [
+    {
+      "label": "^Video Player\\b"
+    },
+    {
+      "label": "^(Modal Window|Caption Settings Dialog)\\b"
     }
   ]
 }
